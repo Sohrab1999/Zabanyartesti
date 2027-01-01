@@ -1,0 +1,10 @@
+{
+  "name": " کتابخانه ویژن | جزوه‌های تعاملی زبان انگلیسی پایه ۷ تا ۱۲",
+  "description": "ویژن‌وان — جزوه‌های تعاملی انگلیسی پایه هفتم تا دوازدهم: واژگان، گرامر، بازی، آزمون و دستیار هوشمند؛ رایگان و بدون تبلیغ",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>حالت آفلاین — کتابخانه ویژن</title>
+<meta name="theme-color" content="#059669" />
+<link rel="icon" href="/icons/icon-32.png" />
+<script>
+  try {
+    var saved = localStorage.getItem("visionone:theme");
+    var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var theme = saved === "dark" || saved === "light" ? saved : (prefersDark ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  } catch (e) {}
+</script>
+<style>
+  :root, html[data-theme="light"] {
+    --bg: #f4faf6; --card: #ffffff; --border: #d5e6dc; --text: #10241b;
+    --muted: #4b675a; --primary: #059669; --primary-fg: #ffffff;
+    --soft: #ebf7f1; --soft-border: #b7e2cc;
+  }
+  html[data-theme="dark"] {
+    --bg: #111d18; --card: #172720; --border: #264035; --text: #edf7f2;
+    --muted: #9ec0b0; --primary: #10b981; --primary-fg: #05251a;
+    --soft: #1b3128; --soft-border: #2b5443;
+  }
+  @font-face {
+    font-family: "Estedad";
+    src: url("/fonts/Estedad-var.woff2") format("woff2-variations");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: "Estedad", "Segoe UI", Tahoma, Arial, sans-serif;
+    background: var(--bg); color: var(--text);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; -webkit-tap-highlight-color: transparent;
+  }
+  .card {
+    width: 100%; max-width: 440px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 20px;
+    padding: 28px 24px; text-align: right;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+  }
+  .badge {
+    width: 48px; height: 48px; border-radius: 14px;
+    background: var(--soft); border: 1px solid var(--soft-border);
+    color: var(--primary); display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px;
+  }
+  h1 { font-size: 20px; font-weight: 800; line-height: 1.5; margin-bottom: 8px; }
+  p.lead { font-size: 13.5px; line-height: 1.9; color: var(--muted); margin-bottom: 18px; }
+  .notice {
+    border-radius: 14px; background: var(--soft); border: 1px solid var(--soft-border);
+    padding: 12px 14px; font-size: 12.5px; line-height: 1.85; color: var(--text);
+    margin-bottom: 20px;
+  }
+  .actions { display: flex; flex-direction: column; gap: 10px; }
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; border-radius: 12px; padding: 10px 16px;
+    font-family: inherit; font-size: 13.5px; font-weight: 700;
+    text-decoration: none; cursor: pointer; border: 1px solid transparent;
+    transition: opacity 0.15s ease;
+  }
+  .btn:hover { opacity: 0.92; }
+  .btn-primary { background: var(--primary); color: var(--primary-fg); }
+  .btn-secondary { background: transparent; color: var(--text); border-color: var(--border); }
+  .foot {
+    margin-top: 16px; font-size: 12px; line-height: 1.7; color: var(--muted);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="badge" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 2l20 20" />
+        <path d="M8.5 16.5a5 5 0 0 1 7 0" />
+        <path d="M5 12.859a10 10 0 0 1 5.17-2.69" />
+        <path d="M19 12.859a10 10 0 0 0-2.007-1.523" />
+        <path d="M2 8.82a15 15 0 0 1 4.177-2.643" />
+        <path d="M22 8.82a15 15 0 0 0-11.288-3.764" />
+        <line x1="12" y1="20" x2="12.01" y2="20" />
+      </svg>
+    </div>
+    <h1>اتصال اینترنت برقرار نیست</h1>
+    <p class="lead">
+      نگران نباش؛ کتاب‌ها و صفحاتی که قبلاً باز کرده‌ای در کتابخانه ویژن همچنان در دسترس هستند و پس از بازگشت اینترنت، همه‌چیز خودکار همگام می‌شود.
+    </p>
+    <div id="queue-notice" class="notice">
+      نتیجهٔ آزمون‌ها و پیشرفتت روی همین دستگاه ذخیره شده و به‌محض وصل‌شدن، خودکار برای حسابت ارسال می‌شود.
+    </div>
+    <div class="actions">
+      <a id="back-book" href="/" class="btn btn-primary">بازگشت به قفسهٔ کتاب کش‌شده</a>
+      <button type="button" class="btn btn-secondary" onclick="location.reload()">تلاش دوباره برای اتصال</button>
+    </div>
+    <p class="foot">به‌محض برقراری دوبارهٔ اینترنت، این صفحه خودکار بارگذاری می‌شود.</p>
+  </main>
+  <script>
+    (function () {
+      try {
+        var bookId = localStorage.getItem("visionone:active-book");
+        var backEl = document.getElementById("back-book");
+        if (backEl && bookId && /^[a-z0-9-]+$/i.test(bookId)) {
+          backEl.setAttribute("href", "/?book=" + encodeURIComponent(bookId));
+          backEl.textContent = "بازگشت به آخرین کتاب کش‌شده";
+        }
+        var rawQueue = localStorage.getItem("visionone:offline-queue");
+        var parsed = rawQueue ? JSON.parse(rawQueue) : [];
+        var noticeEl = document.getElementById("queue-notice");
+        if (noticeEl && Array.isArray(parsed) && parsed.length > 0) {
+          var countFa = parsed.length.toLocaleString("fa-IR");
+          noticeEl.textContent = countFa + " مورد از آزمون‌ها و پیشرفتت روی همین دستگاه ذخیره شده و به‌محض وصل‌شدن اینترنت، خودکار همگام می‌شود.";
+        }
+      } catch (e) {}
+      window.addEventListener("online", function () { location.reload(); });
+    })();
+  </script>
+</body>
+</html>

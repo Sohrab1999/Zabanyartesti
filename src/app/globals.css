@@ -1,0 +1,637 @@
+@import "tailwindcss" source(none);
+@import "tw-animate-css";
+@source "../app";
+@source "../components";
+@source "../hooks";
+@source "../lib";
+@source not "../lib/**/*.test.ts";
+@source not "../lib/**/__tests__";
+@source not "../lib/grammar-practice/topics";
+
+@custom-variant dark (&:where(.dark, .dark *):not(:where([data-reader-theme="paper"], [data-reader-theme="paper"] *, [data-reader-theme="studio"], [data-reader-theme="studio"] *)));
+
+/* ─── فونت خودمیزبان Estedad (نسخهٔ ۸.۵ متغیر — پایداری چیدمان/CLS) ───
+ * فایل متغیر same-origin (وزن ۱۰۰ تا ۹۰۰) با display:swap در /public/fonts/Estedad-var.woff2.
+ * «Estedad Fallback» فالبکِ متریک‌تنظیم‌شده است: ascent/descent واقعی فایل فونت
+ * (upem 1000، ascent 1025، descent −500، lineGap 0) روی فونت سیستمی اعمال می‌شود
+ * تا در پنجرهٔ swap ارتفاع خطوط نپرد (افت CLS ناشی از تعویض فونت).
+ * canvas کارت‌های اشتراک (result-share.ts / progress-card-generator.tsx) نیز از «Estedad» استفاده می‌کنند.
+ */
+@font-face {
+  font-family: "Estedad";
+  src: url("/fonts/Estedad-var.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Estedad Fallback";
+  src: local("Tahoma"), local("Segoe UI"), local("Arial"), local("Roboto"), local("DejaVu Sans");
+  font-weight: 100 900;
+  font-style: normal;
+  ascent-override: 102.5%;
+  descent-override: 50%;
+  line-gap-override: 0%;
+}
+
+/* گارد CLS بوت (فاز ۱۱ — دور ۱): پرچم data-boot-book توسط اسکریپت head پیش از
+ * اولین رنگ‌آمیزی گذاشته می‌شود (فقط اگر «کتاب فعال» ذخیره‌شده باشد). تا نشستن
+ * نمای نهایی، قفسهٔ SSR و فوتر نامرئی‌اند — visibility فضای چیدمان را نگه می‌دارد
+ * و عنصر نامرئی در PerformanceObserver layout-shift اندازه‌گیری نمی‌شود؛ بنابراین
+ * تعویض قفسه→اسکلت→خانه دیگر شیفت تمام‌صفحه تولید نمی‌کند. کاربر تازه (بدون کتاب
+ * ذخیره‌شده) هرگز این پرچم را ندارد و قفسه از همان فریم اول مرئی است.
+ * برداشتن پرچم: page.tsx به‌محض آماده‌شدن داده/عدم وجود کتاب؛ فالبک اسکریپت: ۸ ثانیه.
+ */
+html[data-boot-book="1"] [data-boot-shelf],
+html[data-boot-book="1"] [data-boot-footer] {
+  visibility: hidden;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: "Estedad", "Estedad Fallback", "Segoe UI", Tahoma, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: oklch(0.985 0.005 120);
+  --foreground: oklch(0.19 0.02 160);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.19 0.02 160);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.19 0.02 160);
+  --primary: oklch(0.53 0.115 163);
+  --primary-foreground: oklch(0.985 0.01 140);
+  --secondary: oklch(0.955 0.02 140);
+  --secondary-foreground: oklch(0.32 0.05 160);
+  --muted: oklch(0.955 0.012 140);
+  --muted-foreground: oklch(0.5 0.02 160);
+  --accent: oklch(0.95 0.045 85);
+  --accent-foreground: oklch(0.35 0.06 70);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.9 0.015 150);
+  --input: oklch(0.9 0.015 150);
+  --ring: oklch(0.6 0.1 163);
+  --chart-1: oklch(0.55 0.115 163);
+  --chart-2: oklch(0.75 0.13 85);
+  --chart-3: oklch(0.62 0.12 170);
+  --chart-4: oklch(0.66 0.14 45);
+  --chart-5: oklch(0.6 0.12 330);
+  --sidebar: oklch(0.985 0.005 120);
+  --sidebar-foreground: oklch(0.19 0.02 160);
+  --sidebar-primary: oklch(0.53 0.115 163);
+  --sidebar-primary-foreground: oklch(0.985 0.01 140);
+  --sidebar-accent: oklch(0.955 0.02 140);
+  --sidebar-accent-foreground: oklch(0.32 0.05 160);
+  --sidebar-border: oklch(0.9 0.015 150);
+  --sidebar-ring: oklch(0.6 0.1 163);
+}
+
+.dark {
+  --background: oklch(0.17 0.015 165);
+  --foreground: oklch(0.95 0.01 140);
+  --card: oklch(0.215 0.02 165);
+  --card-foreground: oklch(0.95 0.01 140);
+  --popover: oklch(0.215 0.02 165);
+  --popover-foreground: oklch(0.95 0.01 140);
+  --primary: oklch(0.72 0.13 162);
+  --primary-foreground: oklch(0.18 0.03 165);
+  --secondary: oklch(0.27 0.025 165);
+  --secondary-foreground: oklch(0.95 0.01 140);
+  --muted: oklch(0.27 0.018 165);
+  --muted-foreground: oklch(0.7 0.015 150);
+  --accent: oklch(0.32 0.05 90);
+  --accent-foreground: oklch(0.92 0.06 90);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.6 0.1 163);
+  --chart-1: oklch(0.7 0.13 162);
+  --chart-2: oklch(0.8 0.14 90);
+  --chart-3: oklch(0.72 0.12 170);
+  --chart-4: oklch(0.72 0.14 45);
+  --chart-5: oklch(0.68 0.14 330);
+  --sidebar: oklch(0.215 0.02 165);
+  --sidebar-foreground: oklch(0.95 0.01 140);
+  --sidebar-primary: oklch(0.72 0.13 162);
+  --sidebar-primary-foreground: oklch(0.18 0.03 165);
+  --sidebar-accent: oklch(0.27 0.025 165);
+  --sidebar-accent-foreground: oklch(0.95 0.01 140);
+  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-ring: oklch(0.6 0.1 163);
+}
+
+/* ایزوله‌سازی کامل پوسته‌های مطالعه (کاغذی / روشن / شبانه) مستقل از تم اصلی اپ */
+[data-reader-theme="paper"] {
+  color-scheme: light;
+  --background: #fbf7ee;
+  --foreground: #241f17;
+  --card: #f6efe0;
+  --card-foreground: #241f17;
+  --popover: #f8f2e4;
+  --popover-foreground: #241f17;
+  --primary: #1e5641;
+  --primary-foreground: #fbf7ee;
+  --secondary: #efe7d8;
+  --secondary-foreground: #2e271c;
+  --muted: #efe6d4;
+  --muted-foreground: #5e5343;
+  --accent: #e9dec7;
+  --accent-foreground: #2e271c;
+  --border: #dfd3ba;
+  --input: #d2c4a8;
+  --ring: #1e5641;
+}
+[data-reader-theme="studio"] {
+  color-scheme: light;
+  --background: oklch(0.985 0.005 120);
+  --foreground: oklch(0.19 0.02 160);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.19 0.02 160);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.19 0.02 160);
+  --primary: oklch(0.53 0.115 163);
+  --primary-foreground: oklch(0.985 0.01 140);
+  --secondary: oklch(0.955 0.02 140);
+  --secondary-foreground: oklch(0.32 0.05 160);
+  --muted: oklch(0.955 0.012 140);
+  --muted-foreground: oklch(0.46 0.02 160);
+  --accent: oklch(0.95 0.045 85);
+  --accent-foreground: oklch(0.35 0.06 70);
+  --border: oklch(0.9 0.015 150);
+  --input: oklch(0.88 0.015 150);
+  --ring: oklch(0.6 0.1 163);
+}
+[data-reader-theme="night"] {
+  color-scheme: dark;
+  --background: #151a18;
+  --foreground: #ede9df;
+  --card: #1d2421;
+  --card-foreground: #ede9df;
+  --popover: #1d2421;
+  --popover-foreground: #ede9df;
+  --primary: #6ec49c;
+  --primary-foreground: #0e1713;
+  --secondary: #242d29;
+  --secondary-foreground: #ede9df;
+  --muted: #212a26;
+  --muted-foreground: #b8c2bc;
+  --accent: #2c3631;
+  --accent-foreground: #ede9df;
+  --border: #313d37;
+  --input: #394740;
+  --ring: #6ec49c;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Estedad", "Estedad Fallback", "Segoe UI", Tahoma, ui-sans-serif, system-ui, sans-serif;
+    /* حلقه‌های تزئینی hero از لبه بیرون می‌زنند — بدون نوار اسکرول افقی */
+    overflow-x: clip;
+  }
+}
+
+/* بلوک‌های انگلیسی — همیشه چپ‌به‌راست */
+.font-en {
+  direction: ltr;
+  text-align: left;
+  font-family: ui-sans-serif, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-feature-settings: "liga" 1;
+}
+
+/* اسکرول‌بار سفارشی */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: oklch(0.6 0.09 163 / 45%);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: oklch(0.55 0.11 163 / 70%);
+  background-clip: content-box;
+}
+
+/* کارت قابل چرخش واژه */
+.flip-scene {
+  perspective: 1200px;
+}
+.flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.4, 0.9, 0.3, 1);
+}
+.flip-inner.flipped {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: var(--radius-lg);
+}
+.flip-back {
+  transform: rotateY(180deg);
+}
+/* فقط رویِ دیده‌شده کلیک‌پذیر باشد — پشتِ پنهان رویدادها را نخورد */
+.flip-inner:not(.flipped) .flip-back {
+  pointer-events: none;
+}
+.flip-inner.flipped .flip-face:not(.flip-back) {
+  pointer-events: none;
+}
+
+/* الگوی نقطه‌ای ملایم برای هیرو */
+.dot-grid {
+  background-image: radial-gradient(oklch(0.55 0.11 163 / 14%) 1.1px, transparent 1.1px);
+  background-size: 22px 22px;
+}
+
+/* انیمیشن ورود ملایم */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise-in {
+  animation: rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.rise-in-1 { animation-delay: 0.06s; }
+.rise-in-2 { animation-delay: 0.14s; }
+.rise-in-3 { animation-delay: 0.22s; }
+.rise-in-4 { animation-delay: 0.3s; }
+
+/* موج صوتی کوچک هنگام پخش TTS */
+@keyframes soundwave {
+  0%, 100% { transform: scaleY(0.4); }
+  50% { transform: scaleY(1); }
+}
+.soundwave span {
+  display: inline-block;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: currentColor;
+  animation: soundwave 0.7s ease-in-out infinite;
+}
+.soundwave span:nth-child(2) { animation-delay: 0.12s; }
+.soundwave span:nth-child(3) { animation-delay: 0.24s; }
+
+/* درخشش نشان کسب‌شده (افتخارات) */
+@keyframes achievement-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(245 158 11 / 22%); }
+  50% { box-shadow: 0 0 18px 2px rgb(245 158 11 / 28%); }
+}
+.achievement-glow {
+  animation: achievement-glow 2.6s ease-in-out infinite;
+}
+
+/* پاپِ کارت نتیجه آزمون */
+@keyframes result-pop {
+  0% { opacity: 0; transform: scale(0.92); }
+  60% { transform: scale(1.015); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.result-pop {
+  animation: result-pop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* شعله زنجیره یادگیری */
+@keyframes flame-pulse {
+  0%, 100% { transform: scale(1) rotate(-2deg); }
+  50% { transform: scale(1.14) rotate(3deg); }
+}
+.streak-flame {
+  animation: flame-pulse 1.6s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+
+/* ضربان ملایم نقطه وضعیت دستیار */
+@keyframes soft-ping {
+  0% { transform: scale(1); opacity: 0.9; }
+  80%, 100% { transform: scale(2.1); opacity: 0; }
+}
+.soft-ping::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: soft-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* کاغذرنگی جشن نتیجه عالی آزمون */
+@keyframes confetti-fall {
+  0% { transform: translateY(-16px) rotate(0deg); opacity: 1; }
+  78% { opacity: 1; }
+  100% {
+    transform: translateY(340px) translateX(var(--confetti-drift, 0px)) rotate(520deg);
+    opacity: 0;
+  }
+}
+.confetti-piece {
+  animation-name: confetti-fall;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+/* درخشش ملایم سکوی قهرمانی لیدربورد */
+@keyframes podium-shine {
+  0%, 100% { box-shadow: 0 6px 18px -8px rgb(16 185 129 / 0.0); }
+  50% { box-shadow: 0 10px 26px -10px rgb(16 185 129 / 0.25); }
+}
+.podium-card {
+  animation: podium-shine 3.2s ease-in-out infinite;
+  transition: transform 0.25s ease;
+}
+.podium-card:hover {
+  transform: translateY(-3px);
+}
+@keyframes crown-swing {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(10deg); }
+}
+.podium-crown {
+  animation: crown-swing 2.4s ease-in-out infinite;
+  transform-origin: 50% 10%;
+}
+
+/* ─── انیمیشن جابه‌جایی نماها ─── */
+@keyframes view-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.view-in {
+  animation: view-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ─── حلقه‌های تزئینی جلد ─── */
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+.hero-ring {
+  border: 1.5px dashed rgb(16 185 129 / 0.3);
+  border-radius: 9999px;
+  animation: spin-slow 26s linear infinite;
+}
+.hero-ring-reverse {
+  border: 1.5px dotted rgb(245 158 11 / 0.25);
+  border-radius: 9999px;
+  animation: spin-slow 34s linear infinite reverse;
+}
+
+/* ─── بازی تطبیق واژه‌ها ─── */
+@keyframes match-pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+  100% { transform: scale(1); }
+}
+.match-pop {
+  animation: match-pop 0.35s ease;
+}
+@keyframes match-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+.match-shake {
+  animation: match-shake 0.42s ease;
+}
+
+/* ─── شمارنده معکوس زمان‌دار — ضربان هنگام کمبود وقت ─── */
+@keyframes timer-urgent-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgb(239 68 68 / 35%); }
+  50% { transform: scale(1.06); box-shadow: 0 0 0 4px rgb(239 68 68 / 14%); }
+}
+.timer-urgent {
+  animation: timer-urgent-pulse 0.9s ease-in-out infinite;
+}
+
+/* ─── تقویم حرارتی فعالیت ─── */
+.hm-cell {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.hm-cell:hover {
+  transform: scale(1.35);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+  position: relative;
+  z-index: 2;
+}
+
+/* ─── جزئیات ریز ─── */
+::selection {
+  background: rgb(16 185 129 / 0.32);
+  color: inherit;
+}
+
+/* ─── چالش روزانه — ضربان نرم آیکن تقویم ─── */
+@keyframes daily-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(245 158 11 / 30%); }
+  55% { box-shadow: 0 0 0 7px rgb(245 158 11 / 0%); }
+}
+.daily-pulse {
+  animation: daily-pulse 2.1s ease-out infinite;
+}
+
+/* ─── ستاره نشان‌گذاری واژه ─── */
+@keyframes star-pop {
+  0% { transform: scale(0.4) rotate(-18deg); }
+  60% { transform: scale(1.3) rotate(6deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+.star-pop {
+  animation: star-pop 0.38s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+
+/* ─── کارنامه قابل چاپ ─── */
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  body * {
+    visibility: hidden !important;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible !important;
+  }
+  .print-area {
+    display: block !important;
+    position: absolute !important;
+    inset: 0 auto auto 0;
+    width: 100% !important;
+    max-width: none !important;
+    color: #111 !important;
+    background: #fff !important;
+  }
+  .print-area .print-card {
+    border: 1.5px solid #ddd !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    color: #111 !important;
+  }
+  .print-area .print-muted {
+    color: #555 !important;
+  }
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  @page {
+    margin: 12mm;
+  }
+}
+
+
+/* ─── جست‌وجوی واژه در متن‌ها (کلیک روی واژه) ─── */
+@layer components {
+  .lookup-word {
+    text-decoration: underline transparent;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1.5px;
+    text-decoration-style: dotted;
+    transition: color 0.15s ease, background-color 0.15s ease, text-decoration-color 0.15s ease;
+  }
+  .lookup-word:hover,
+  .lookup-word:focus-visible {
+    text-decoration-color: currentColor;
+    outline: none;
+  }
+}
+@keyframes lookup-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.lookup-pop {
+  animation: lookup-in 0.18s cubic-bezier(0.22, 1.2, 0.36, 1);
+  transform-origin: top center;
+}
+@keyframes lookup-dock-in {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.lookup-dock-in {
+  animation: lookup-dock-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+
+/* ─── سایدبار دسکتاپ (بهینه‌سازی صفحه‌نمایش بزرگ) ─── */
+/* برچسب‌های ریل فقط وقتی ریل باز است (hover/focus-within) نمایان می‌شوند —
+   با تأخیر کوتاه تا باز شدن عرض ریل اول کامل شود (بدون پرش متن) */
+.desktop-rail .sidebar-label {
+  opacity: 0;
+  transition: opacity 0.18s ease 0.06s;
+}
+.desktop-rail:hover .sidebar-label,
+.desktop-rail:focus-within .sidebar-label {
+  opacity: 1;
+}
+
+/* ─── لمس موبایل (Task 23) ─── */
+/* حذف زوم دبل-تپ روی سطوح تند-تپ (بازی‌ها/کارت‌ها) — پینچ‌زوم دست‌نخورده می‌ماند */
+body {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ─── دسترس‌پذیری (فاز ۱۱ — WCAG 2.2 AA) ─── */
+/* حلقه فوکوس مشترک برای همهٔ المان‌های قابل فوکوس — رنگ primary پروژه (سبز emerald).
+   قاعدهٔ خاص .lookup-word دست‌نخورده ماند. */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* احترام به «کاهش حرکت» سیستم کاربر (2.3.3) — انیمیشن‌های تزئینی عملاً بی‌اثر می‌شوند */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .lookup-pop,
+  .lookup-dock-in {
+    animation: none !important;
+    transition: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
