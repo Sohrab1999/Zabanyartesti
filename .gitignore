@@ -72,3 +72,8 @@ dev.log*
 *.db-wal
 *.db-journal
 /data/kpi-events.json*
+
+# Cloudflare build artifacts
+/.open-next/
+/.wrangler/
+/.dev.vars*

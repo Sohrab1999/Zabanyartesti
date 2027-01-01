@@ -19,3 +19,16 @@ Node.js 22 و npm را نصب کنید. سپس `npm install`، `npx prisma gener
 پوشه `functions` باید در ریشه مخزن باقی بماند. درخواست‌های صفحه و API از طریق Pages Functions به سرور اصلی ارسال می‌شوند. بدون APP_ORIGIN پاسخ 503 دریافت می‌شود. سرور اصلی باید جداگانه با Node.js و فضای پایدار SQLite راه‌اندازی شود. برای ورود کاربران، نشانی عمومی Pages را نیز در تنظیمات URL برنامه احراز هویت سرور لحاظ کنید.
 
 راهنمای رسمی محدودیت‌ها و گزینه اجرای کامل در [Cloudflare](https://developers.cloudflare.com/pages/framework-guides/nextjs/) آمده است. اجرای مستقیم روی Workers نیازمند سازگارسازی وابستگی‌های سرور و پایگاه داده است.
+
+## Cloudflare Workers / OpenNext
+
+برای انتشار نسخه کامل با OpenNext در **Workers Builds** از تنظیمات زیر استفاده کنید.
+
+- Worker name: `zabanyartesti`
+- Build command: `bun run build:cloudflare`
+- Deploy command: `bun run deploy:cloudflare`
+- Package manager: Bun 1.4.4
+
+نام Worker و سرویس `WORKER_SELF_REFERENCE` در `wrangler.jsonc` یکسان هستند. اگر نام پروژه در داشبورد تغییر کند، هر دو مقدار را در همین فایل تغییر دهید. فرایند migrate را هنگام build اجرا نکنید.
+
+**محدودیت پایگاه داده:** برنامه فعلاً از Prisma با فایل SQLite محلی استفاده می‌کند. فایل SQLite محلی برای ذخیره‌سازی پایدار در Workers مناسب نیست. برای فعال شدن حساب‌ها و APIهای وابسته به پایگاه داده، اتصال و انتقال داده‌ها به یک پایگاه داده سازگار با Workers مانند D1 همچنان لازم است. تنظیمات بالا خطای نام سرویس در مرحله انتشار را هدف می‌گیرد.
